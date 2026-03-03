@@ -18,6 +18,8 @@ Movie
 └── Delete the Edited Movie       [DELETE]
 ```
 
+---
+
 ## Test Scenarios
 
 ### 1. Login and Authentication
@@ -67,11 +69,18 @@ Movie
 
 > ⚠️ Run requests in order – each step depends on variables set by the previous one.
 
+**Or run via Newman (CLI):**
+```bash
+newman run Movie.postman_collection.json -r htmlextra
+```
+> 📄 This generates a detailed HTML report in the `newman/` folder.
+
 ---
 
 ## Tools & Technologies
 
 - Postman
+- Newman + newman-reporter-htmlextra
 - JavaScript (pre-request & test scripts)
 - REST API
 - JWT Authentication
