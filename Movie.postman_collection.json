@@ -1,0 +1,374 @@
+{
+  "info": {
+    "_postman_id": "4697f226-eed2-45d7-a41f-7bc3347fe4a7",
+    "name": "Movie",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "43294534",
+    "_collection_link": "https://go.postman.co/collection/43294534-4697f226-eed2-45d7-a41f-7bc3347fe4a7?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "Login and Authentication",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {\r",
+              "    pm.response.to.have.status(200);\r",
+              "});\r",
+              "\r",
+              "const jsonData = pm.response.json();\r",
+              "\r",
+              "\r",
+              "pm.collectionVariables.set(\"token\", jsonData.accessToken);\r",
+              "\r",
+              "\r",
+              "pm.test(\"Body has username, password, accessToken\", function () {\r",
+              "    pm.expect(jsonData).to.have.property(\"email\");\r",
+              "    pm.expect(jsonData).to.have.property(\"password\");\r",
+              "    pm.expect(jsonData).to.have.property(\"accessToken\");\r",
+              "});"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"email\": \"usertest@abv.bg\",\r\n    \"password\": \"123456\"\r\n    \r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseURL}}/api/User/Authentication",
+          "host": [
+            "{{baseURL}}"
+          ],
+          "path": [
+            "api",
+            "User",
+            "Authentication"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Create a New Movie",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "exec": [
+              "let randomMovie = \"Movie\";\r",
+              "let randomNumber = Math.floor(Math.random() * 1000);\r",
+              "pm.collectionVariables.set(\"randomTitle\", randomMovie + randomNumber);"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {\r",
+              "    pm.response.to.have.status(200);\r",
+              "});\r",
+              "\r",
+              "const jsonData = pm.response.json();\r",
+              "\r",
+              "pm.test('Movie created successfully message', function () {\r",
+              "    pm.expect(jsonData.msg).to.eql(\"Movie created successfully!\");\r",
+              "});\r",
+              "\r",
+              "const expectedTitle = pm.collectionVariables.get(\"randomTitle\");\r",
+              "const expectedDescription = \"Test description\";\r",
+              "\r",
+              "pm.test(\"Title matches\", function () {\r",
+              "    pm.expect(jsonData.movie.title).to.eql(expectedTitle);\r",
+              "});\r",
+              "\r",
+              "pm.test(\"Description matches\", function () {\r",
+              "    pm.expect(jsonData.movie.description).to.eql(expectedDescription);\r",
+              "});"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"title\": \"{{randomTitle}}\",\r\n    \"description\": \"Test description\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseURL}}/api/Movie/Create",
+          "host": [
+            "{{baseURL}}"
+          ],
+          "path": [
+            "api",
+            "Movie",
+            "Create"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "List all Movies",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {\r",
+              "    pm.response.to.have.status(200);\r",
+              "});\r",
+              "\r",
+              "pm.test(\"Response is an array and that it contains at least one item\", function() {\r",
+              "    var jsonData = pm.response.json();\r",
+              "    pm.expect(jsonData).to.be.an('array');\r",
+              "    pm.expect(jsonData.length).to.be.at.least(1);\r",
+              "})\r",
+              "\r",
+              "const jsonData = pm.response.json();\r",
+              "const lastMovie = jsonData[jsonData.length - 1];\r",
+              "\r",
+              "pm.collectionVariables.set(\"lastMovieId\", lastMovie.id);\r",
+              "console.log(\"Last Movie ID:\", lastMovie.id);"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseURL}}/api/Catalog/All",
+          "host": [
+            "{{baseURL}}"
+          ],
+          "path": [
+            "api",
+            "Catalog",
+            "All"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Edit the Last Movie",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {\r",
+              "    pm.response.to.have.status(200);\r",
+              "});\r",
+              "\r",
+              "const jsonData = pm.response.json();\r",
+              "\r",
+              "pm.test(\"Movie edited successfully message\", function () {\r",
+              "    pm.expect(jsonData.msg).to.eql(\"Movie edited successfully!\");\r",
+              "});\r",
+              "\r",
+              "pm.test(\"Title matches updated title\", function () {\r",
+              "    pm.expect(jsonData.movie.title).to.eql(\"Edited Movie Title\");\r",
+              "});\r",
+              "\r",
+              "pm.test(\"Description matches updated description\", function () {\r",
+              "    pm.expect(jsonData.movie.description).to.eql(\"Test description\");\r",
+              "});"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        },
+        {
+          "listen": "prerequest",
+          "script": {
+            "exec": [
+              ""
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "PUT",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"title\": \"Edited Movie Title\",\r\n    \"description\": \"Test description\",\r\n    \"posterUrl\": \"\",\r\n    \"trailerLink\": \"\",\r\n    \"isWatched\": true\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseURL}}/api/Movie/Edit?movieId={{lastMovieId}}",
+          "host": [
+            "{{baseURL}}"
+          ],
+          "path": [
+            "api",
+            "Movie",
+            "Edit"
+          ],
+          "query": [
+            {
+              "key": "movieId",
+              "value": "{{lastMovieId}}"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Delete the Edited Movie",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {\r",
+              "    pm.response.to.have.status(200);\r",
+              "});\r",
+              "\r",
+              "const jsonData = pm.response.json();\r",
+              "\r",
+              "pm.test(\"Response msg is string\", function () {\r",
+              "    pm.expect(jsonData.msg).to.be.a(\"string\");\r",
+              "});\r",
+              "\r",
+              "pm.test(\"Movie deleted successfully message\", function () {\r",
+              "    pm.expect(jsonData.msg).to.eql(\"Movie deleted successfully!\");\r",
+              "});"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{baseURL}}/api/Movie/Delete?movieId={{lastMovieId}}",
+          "host": [
+            "{{baseURL}}"
+          ],
+          "path": [
+            "api",
+            "Movie",
+            "Delete"
+          ],
+          "query": [
+            {
+              "key": "movieId",
+              "value": "{{lastMovieId}}"
+            }
+          ]
+        }
+      },
+      "response": []
+    }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "packages": {},
+        "requests": {},
+        "exec": [
+          ""
+        ]
+      }
+    },
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "packages": {},
+        "requests": {},
+        "exec": [
+          ""
+        ]
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseURL",
+      "value": "http://144.91.123.158:5000"
+    },
+    {
+      "key": "token",
+      "value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJKd3RTZXJ2aWNlQWNjZXNzVG9rZW4iLCJqdGkiOiJjOWE1Y2I1Yy02MWJjLTRiZTQtOWMxZi05YzcyODU0ZTI1YjAiLCJpYXQiOiIwMi8yOC8yMDI2IDA4OjIwOjI0IiwiVXNlcklkIjoiNDc0YzI2ODYtN2RjZi00ZTc0LTYxOGQtMDhkZTc2OTcxYWI5IiwiRW1haWwiOiJ1c2VydGVzdEBhYnYuYmciLCJVc2VyTmFtZSI6InVzZXJ0ZXN0IiwiZXhwIjoxNzcyMjg4NDI0LCJpc3MiOiJNb3ZpZUNhdGFsb2dfQXBwX1NvZnRVbmkiLCJhdWQiOiJNb3ZpZUNhdGFsb2dfV2ViQVBJX1NvZnRVbmkifQ.5FaQYvRkYN33s3YxMToh043DTcDisP5OCAXhnua2CGQ"
+    },
+    {
+      "key": "randomTitle",
+      "value": "Movie611"
+    },
+    {
+      "key": "lastMovieId",
+      "value": "257bc3b0-15b9-4ce5-d05d-08de76979b7f"
+    },
+    {
+      "value": ""
+    }
+  ]
+}
